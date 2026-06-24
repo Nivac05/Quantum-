@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fraud Graph Intelligence Dashboard</title>
+    <meta name="description" content="Graph-based fraud detection and suspicious subgraph extraction pipeline analytics dashboard">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- ===== HEADER ===== -->
+    <header class="header" id="main-header">
+        <div class="header-left">
+            <div class="logo"><span class="logo-icon">FG</span></div>
+            <div class="header-titles">
+                <h1>Fraud Graph Intelligence</h1>
+                <p class="subtitle">Suspicious pattern extraction &amp; QUBO-based risk optimization</p>
+            </div>
+        </div>
+        <div class="header-center">
+            <div class="search-bar" id="search-bar">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                <input type="text" placeholder="Search entities, alerts, subgraphs..." id="search-input">
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="env-tag">Production</div>
+            <div class="date-filter">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                <span>Mar 26, 2026</span>
+            </div>
+            <button class="cta-btn" id="run-analysis-btn">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="run-btn-text">Run Analysis</span>
+            </button>
+            <div class="profile">
+                <div class="avatar">CA</div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ===== SECTION NAV ===== -->
+    <nav class="section-nav" id="section-nav">
+        <a href="#overview-section" class="nav-link active" data-section="overview-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+            Overview
+        </a>
+        <a href="#pipeline-section" class="nav-link" data-section="pipeline-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Pipeline
+        </a>
+        <a href="#graph-section" class="nav-link" data-section="graph-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/></svg>
+            Graph Analytics
+        </a>
+        <a href="#subgraph-section" class="nav-link" data-section="subgraph-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            Subgraph Extraction
+        </a>
+        <a href="#qubo-section" class="nav-link" data-section="qubo-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            QUBO Optimization
+        </a>
+        <a href="#results-section" class="nav-link" data-section="results-section">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+            Results
+        </a>
+    </nav>
+
+    <!-- ===== MAIN ===== -->
+    <main class="main-content">
+
+        <!-- ===== OVERVIEW SECTION ===== -->
+        <section id="overview-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>Overview</h2>
+                <span class="section-badge">Key Metrics from Data</span>
+            </div>
+            <div class="kpi-grid">
+                <div class="kpi-card" id="kpi-accounts">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-blue">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-up">Nodes</span>
+                    </div>
+                    <span class="kpi-value" data-target="10000">0</span>
+                    <span class="kpi-label">Total Accounts</span>
+                </div>
+                <div class="kpi-card" id="kpi-transactions">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-green">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-up">Edges</span>
+                    </div>
+                    <span class="kpi-value" data-target="68947">0</span>
+                    <span class="kpi-label">Unique Edges</span>
+                </div>
+                <div class="kpi-card" id="kpi-alerts">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-coral">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-warn">Suspicious</span>
+                    </div>
+                    <span class="kpi-value" data-target="1719">0</span>
+                    <span class="kpi-label">Total Alerts</span>
+                </div>
+                <div class="kpi-card" id="kpi-fraud-accts">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-red">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-warn">Flagged</span>
+                    </div>
+                    <span class="kpi-value" data-target="0">0</span>
+                    <span class="kpi-label">Fraud Accounts</span>
+                </div>
+                <div class="kpi-card" id="kpi-fraud-tx">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-amber">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-warn">Fraud Txns</span>
+                    </div>
+                    <span class="kpi-value" data-target="0">0</span>
+                    <span class="kpi-label">Fraud Transactions</span>
+                </div>
+                <div class="kpi-card" id="kpi-avg-degree">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-teal">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        </div>
+                        <span class="kpi-trend">Network</span>
+                    </div>
+                    <span class="kpi-value kpi-decimal" data-target="13.79">0</span>
+                    <span class="kpi-label">Average Degree</span>
+                </div>
+                <div class="kpi-card" id="kpi-subgraphs">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-purple">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-up">Extracted</span>
+                    </div>
+                    <span class="kpi-value" data-target="1717">0</span>
+                    <span class="kpi-label">Suspicious Subgraphs</span>
+                </div>
+                <div class="kpi-card" id="kpi-recovered">
+                    <div class="kpi-top">
+                        <div class="kpi-icon kpi-icon-emerald">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+                        </div>
+                        <span class="kpi-trend kpi-trend-up">QUBO</span>
+                    </div>
+                    <span class="kpi-value kpi-decimal" data-target="15.10">0</span>
+                    <span class="kpi-label">Avg Recovered Alerts</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== PIPELINE SECTION ===== -->
+        <section id="pipeline-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>Analytics Pipeline</h2>
+                <span class="section-badge">Process Tracker</span>
+            </div>
+            <div class="card pipeline-card">
+                <div class="pipeline-track" id="pipeline-track">
+                    <div class="pipeline-step completed" data-step="1">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-line"></div></div>
+                        <div class="step-label">Data Loading</div><div class="step-detail">3 CSV files</div>
+                    </div>
+                    <div class="pipeline-step completed" data-step="2">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-line"></div></div>
+                        <div class="step-label">Graph Building</div><div class="step-detail">DiGraph</div>
+                    </div>
+                    <div class="pipeline-step completed" data-step="3">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-line"></div></div>
+                        <div class="step-label">Graph Statistics</div><div class="step-detail">Analyzed</div>
+                    </div>
+                    <div class="pipeline-step completed" data-step="4">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-line"></div></div>
+                        <div class="step-label">Subgraph Extraction</div><div class="step-detail">2-hop Ego</div>
+                    </div>
+                    <div class="pipeline-step completed" data-step="5">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div><div class="step-line"></div></div>
+                        <div class="step-label">Visualization</div><div class="step-detail">50 Rendered</div>
+                    </div>
+                    <div class="pipeline-step active" data-step="6">
+                        <div class="step-indicator"><div class="step-circle"><span class="step-number">6</span></div><div class="step-line"></div></div>
+                        <div class="step-label">QUBO Build</div><div class="step-detail">BQM Ready</div>
+                    </div>
+                    <div class="pipeline-step active" data-step="7">
+                        <div class="step-indicator"><div class="step-circle"><span class="step-number">7</span></div><div class="step-line"></div></div>
+                        <div class="step-label">Sim. Annealing</div><div class="step-detail">10 Solved</div>
+                    </div>
+                    <div class="pipeline-step completed" data-step="8">
+                        <div class="step-indicator"><div class="step-circle"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg></div></div>
+                        <div class="step-label">Results Export</div><div class="step-detail">CSV Saved</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== GRAPH ANALYTICS SECTION ===== -->
+        <section id="graph-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>Graph Analytics</h2>
+                <span class="section-badge">Network Structure</span>
+            </div>
+            <div class="grid-3col">
+                <!-- Degree Distribution -->
+                <div class="card">
+                    <div class="card-header"><h3>Degree Distribution</h3><span class="card-badge">Log Scale</span></div>
+                    <div class="card-body">
+                        <div class="mini-stats-row">
+                            <div class="mini-stat"><span class="ms-val" id="stat-nodes">--</span><span class="ms-label">Nodes</span></div>
+                            <div class="mini-stat"><span class="ms-val" id="stat-edges">--</span><span class="ms-label">Edges</span></div>
+                            <div class="mini-stat"><span class="ms-val" id="stat-avgdeg">--</span><span class="ms-label">Avg Degree</span></div>
+                            <div class="mini-stat"><span class="ms-val" id="stat-maxdeg">--</span><span class="ms-label">Max Degree</span></div>
+                        </div>
+                        <div class="chart-container" style="height:240px;"><canvas id="degreeChart"></canvas></div>
+                    </div>
+                </div>
+                <!-- Network Preview -->
+                <div class="card">
+                    <div class="card-header"><h3>Network Preview</h3><span class="card-badge">Transaction Graph</span></div>
+                    <div class="card-body">
+                        <div class="network-preview"><canvas id="networkCanvas" width="500" height="320"></canvas></div>
+                    </div>
+                </div>
+                <!-- Legend + Tx Types -->
+                <div class="card">
+                    <div class="card-header"><h3>Entity Classification</h3><span class="card-badge">Legend</span></div>
+                    <div class="card-body">
+                        <div class="legend-grid">
+                            <div class="legend-item"><div class="legend-node" style="background:#8B0000;"></div><div class="legend-text"><span class="legend-title">Fraud + Alert</span><span class="legend-desc">Confirmed fraud with alert</span></div></div>
+                            <div class="legend-item"><div class="legend-node" style="background:#DC3545;"></div><div class="legend-text"><span class="legend-title">Fraud Account</span><span class="legend-desc">Identified fraudulent entity</span></div></div>
+                            <div class="legend-item"><div class="legend-node" style="background:#F5A623;"></div><div class="legend-text"><span class="legend-title">Alert-Linked</span><span class="legend-desc">Flagged transaction involved</span></div></div>
+                            <div class="legend-item"><div class="legend-node" style="background:#4A90D9;"></div><div class="legend-text"><span class="legend-title">Normal Account</span><span class="legend-desc">No fraud indicators</span></div></div>
+                            <div class="legend-divider"></div>
+                            <div class="legend-item"><div class="legend-edge" style="background:#8B0000;"></div><div class="legend-text"><span class="legend-title">Fraud / Alert Edge</span><span class="legend-desc">Suspicious transaction</span></div></div>
+                            <div class="legend-item"><div class="legend-edge" style="background:#BFBFBF;"></div><div class="legend-text"><span class="legend-title">Normal Edge</span><span class="legend-desc">Regular transaction</span></div></div>
+                        </div>
+                        <div class="chart-container" style="height:150px;margin-top:12px;"><canvas id="txTypeChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== SUBGRAPH EXTRACTION SECTION ===== -->
+        <section id="subgraph-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>Suspicious Subgraph Extraction</h2>
+                <span class="section-badge">2-Hop Ego Graphs</span>
+            </div>
+            <div class="grid-2col">
+                <!-- Size Distribution + Stats -->
+                <div class="card">
+                    <div class="card-header"><h3>Size Distribution</h3><span class="card-badge">Alert-Linked</span></div>
+                    <div class="card-body">
+                        <div class="sub-stats-row">
+                            <div class="sub-stat"><span class="ss-num" id="ss-total">1,717</span><span class="ss-text">Total Extracted</span></div>
+                            <div class="sub-stat"><span class="ss-num" id="ss-smallest">6</span><span class="ss-text">Smallest (nodes)</span></div>
+                            <div class="sub-stat"><span class="ss-num" id="ss-largest">758</span><span class="ss-text">Largest (nodes)</span></div>
+                            <div class="sub-stat"><span class="ss-num" id="ss-avg">74.0</span><span class="ss-text">Average Size</span></div>
+                        </div>
+                        <div class="chart-container" style="height:220px;"><canvas id="subgraphSizeChart"></canvas></div>
+                    </div>
+                </div>
+                <!-- Alert Type + Subgraph Previews -->
+                <div class="card">
+                    <div class="card-header"><h3>Alert Classification &amp; Previews</h3><span class="card-badge">Patterns</span></div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height:180px;"><canvas id="alertTypeChart"></canvas></div>
+                        <div class="subgraph-previews" id="subgraph-previews"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== QUBO OPTIMIZATION SECTION ===== -->
+        <section id="qubo-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>QUBO Optimization</h2>
+                <span class="section-badge">Quantum-Inspired Solver</span>
+            </div>
+            <div class="grid-2col">
+                <!-- QUBO Details -->
+                <div class="card">
+                    <div class="card-header"><h3>Formulation Details</h3><span class="card-badge">BQM Model</span></div>
+                    <div class="card-body">
+                        <div class="qubo-process">
+                            <div class="qubo-step">
+                                <div class="qubo-step-header"><span class="qubo-chip">Binary Variables</span></div>
+                                <p class="qubo-desc">Each edge e<sub>u,v</sub> ∈ {0, 1} is a binary decision variable</p>
+                            </div>
+                            <div class="qubo-step">
+                                <div class="qubo-step-header"><span class="qubo-chip qubo-chip-reward">Edge Rewards</span></div>
+                                <p class="qubo-desc">R = α × (amount/1000 + 15×is_fraud + 25×alert_linked)</p>
+                            </div>
+                            <div class="qubo-step">
+                                <div class="qubo-step-header"><span class="qubo-chip qubo-chip-flow">Flow Conservation</span></div>
+                                <p class="qubo-desc">Quadratic penalty encouraging cycles & fan-in/out structures</p>
+                            </div>
+                            <div class="qubo-step">
+                                <div class="qubo-step-header"><span class="qubo-chip qubo-chip-sparse">Sparsity Penalty</span></div>
+                                <p class="qubo-desc">λ × 0.08 bias to discourage over-selection</p>
+                            </div>
+                        </div>
+                        <div class="qubo-params">
+                            <div class="param-chip"><span class="param-label">Lambda</span><span class="param-val">8.0</span></div>
+                            <div class="param-chip"><span class="param-label">Alpha</span><span class="param-val">2.0</span></div>
+                            <div class="param-chip"><span class="param-label">Reads</span><span class="param-val">10</span></div>
+                            <div class="param-chip"><span class="param-label">Solver</span><span class="param-val">SA</span></div>
+                        </div>
+                        <div class="gauge-container">
+                            <div class="gauge-label">Optimization Progress</div>
+                            <div class="gauge-bar"><div class="gauge-fill" id="gauge-fill"><span>10 / 10 subgraphs solved</span></div></div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Recovery Chart -->
+                <div class="card">
+                    <div class="card-header"><h3>Recovery Efficiency</h3><span class="card-badge">QUBO Output</span></div>
+                    <div class="card-body">
+                        <div class="chart-container" style="height:300px;"><canvas id="recoveryChart"></canvas></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== RESULTS SECTION ===== -->
+        <section id="results-section" class="dashboard-section">
+            <div class="section-title-bar">
+                <h2>Optimization Results</h2>
+                <div class="section-title-actions">
+                    <span class="section-badge">Simulated Annealing Output</span>
+                    <button class="export-btn" id="export-btn">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        Export CSV
+                    </button>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body" style="padding-top:4px;">
+                    <div class="table-wrapper">
+                        <table class="results-table" id="results-table">
+                            <thead>
+                                <tr>
+                                    <th>Subgraph</th><th>Nodes</th><th>Edges</th><th>Selected</th><th>Recovered</th><th>Energy</th><th>Type</th><th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="results-summary" id="results-summary">
+                        <div class="summary-item"><span class="summary-label">Avg Recovered</span><span class="summary-value" id="sum-recovered">--</span></div>
+                        <div class="summary-item"><span class="summary-label">Zero Recovery</span><span class="summary-value summary-success" id="sum-zero">--</span></div>
+                        <div class="summary-item"><span class="summary-label">Best Type</span><span class="summary-value" id="sum-best">--</span></div>
+                        <div class="summary-item"><span class="summary-label">Outcome</span><span class="summary-value summary-success">All Recovered</span></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== BOTTOM WIDGETS ===== -->
+        <section class="dashboard-section">
+            <div class="grid-3col">
+                <div class="card compact-card">
+                    <div class="card-header"><h3>Processing Health</h3></div>
+                    <div class="card-body">
+                        <div class="health-items">
+                            <div class="health-item"><span class="health-dot health-ok"></span><span>Data Loading</span><span class="health-status">OK</span></div>
+                            <div class="health-item"><span class="health-dot health-ok"></span><span>Graph Construction</span><span class="health-status">OK</span></div>
+                            <div class="health-item"><span class="health-dot health-ok"></span><span>Subgraph Extraction</span><span class="health-status">OK</span></div>
+                            <div class="health-item"><span class="health-dot health-ok"></span><span>QUBO Solver</span><span class="health-status">OK</span></div>
+                            <div class="health-item"><span class="health-dot health-ok"></span><span>Results Export</span><span class="health-status">OK</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card compact-card">
+                    <div class="card-header"><h3>Data Freshness</h3></div>
+                    <div class="card-body">
+                        <div class="freshness-items">
+                            <div class="freshness-item"><span class="freshness-file">accounts.csv</span><span class="freshness-size">319 KB</span><span class="freshness-badge fresh">Fresh</span></div>
+                            <div class="freshness-item"><span class="freshness-file">transactions.csv</span><span class="freshness-size">58.2 MB</span><span class="freshness-badge fresh">Fresh</span></div>
+                            <div class="freshness-item"><span class="freshness-file">alerts.csv</span><span class="freshness-size">86 KB</span><span class="freshness-badge fresh">Fresh</span></div>
+                            <div class="freshness-item"><span class="freshness-file">subgraphs.pkl</span><span class="freshness-size">--</span><span class="freshness-badge fresh">Ready</span></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card compact-card">
+                    <div class="card-header"><h3>Analysis Log</h3></div>
+                    <div class="card-body">
+                        <div class="log-container" id="analysis-log">
+                            <div class="log-entry"><span class="log-time">--:--</span><span class="log-msg">Waiting for analysis run...</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>
